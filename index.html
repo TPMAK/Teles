@@ -616,6 +616,29 @@
 .ss-chip:hover{ border-color:var(--navy); }
 .ss-chip:disabled{ opacity:.6; cursor:default; }
 .ss-summarise{ align-self:flex-start; }
+
+/* ===== Skills — what Aden is new to, still shaky on, or solid with ===== */
+#pview-skills{ gap:18px; }
+body.on-skills #tf-pills{ display:none !important; }   /* Skills always covers all time */
+.sk-intro{ font-size:15px; line-height:1.5; color:var(--text2); }
+.sk-key{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.sk-pill{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:4px 10px; border-radius:12px; }
+.sk-pill::before{ content:''; width:8px; height:8px; border-radius:50%; background:currentColor; }
+.sk-new{ --sk:#1E4093; --sk-tint:var(--blue-tint); }
+.sk-shaky{ --sk:#9A5F00; --sk-tint:var(--gold-tint); }
+.sk-solid{ --sk:#3B7A1F; --sk-tint:#E3F1DA; }
+.sk-pill.sk-new, .sk-pill.sk-shaky, .sk-pill.sk-solid{ color:var(--sk); background:var(--sk-tint); }
+.sk-group{ display:flex; flex-direction:column; gap:10px; }
+.sk-group-h{ display:flex; align-items:baseline; gap:10px; font-family:var(--f-display); font-weight:700; font-size:19px; color:var(--text); }
+.sk-group-h .sk-count{ font-family:var(--f-body); font-size:14px; font-weight:600; color:var(--text2); }
+.sk-group-sub{ font-size:14px; color:var(--text2); margin-top:-4px; }
+.sk-card{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--sk); border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
+.sk-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.sk-name{ font-weight:700; font-size:16px; line-height:1.3; color:var(--text); }
+.sk-subj{ font-size:12px; font-weight:700; padding:3px 9px; border-radius:10px; color:#fff; white-space:nowrap; }
+.sk-meta{ font-size:13px; color:var(--text2); line-height:1.5; }
+.sk-note{ font-size:14px; color:var(--text); line-height:1.45; }
+.sk-card .ss-chip{ align-self:flex-start; min-height:36px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -834,6 +857,10 @@
       <div class="psub-view" id="pview-sessions">
         <div class="card-sub" id="psess-count"></div>
         <div id="parent-session-list"></div>
+      </div>
+
+      <div class="psub-view" id="pview-skills">
+        <div id="skills-root"></div>
       </div>
 
       <div class="psub-view" id="pview-ask">
@@ -1129,12 +1156,13 @@ const ICON = {
   over: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>',
   list: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   ask: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5h.01"/></svg>',
+  skill: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21.5h13"/><path d="M9 8h6M9 12h4"/></svg>',
 };
 const NAV_ITEMS = {
   aden: [ { id: 'chat', label: 'Chat', icon: 'chat' }, { id: 'history', label: 'History', icon: 'hist' } ],
-  parent: [ { id: 'overview', label: 'Overview', icon: 'over' }, { id: 'sessions', label: 'Sessions', icon: 'list' }, { id: 'ask', label: 'Ask', icon: 'ask', long: 'Ask about Aden' } ],
+  parent: [ { id: 'overview', label: 'Overview', icon: 'over' }, { id: 'sessions', label: 'Sessions', icon: 'list' }, { id: 'skills', label: 'Skills', icon: 'skill' }, { id: 'ask', label: 'Ask', icon: 'ask', long: 'Ask about Aden' } ],
 };
-const PAGE_TITLES = { chat: "Today's session", history: 'Your sessions', overview: "How Aden's getting on", sessions: 'Sessions', ask: 'Ask about Aden' };
+const PAGE_TITLES = { chat: "Today's session", history: 'Your sessions', overview: "How Aden's getting on", sessions: 'Sessions', skills: "What Aden's learning", ask: 'Ask about Aden' };
 function renderNav() {
   const items = NAV_ITEMS[currentRole === 'parent' ? 'parent' : 'aden'];
   document.getElementById('sb-nav').innerHTML = items.map(i =>
@@ -1168,14 +1196,16 @@ function quickSend(text) {
 let currentPSub = 'overview';
 function switchPSub(sub) {
   currentPSub = sub;
-  ['overview','sessions','ask'].forEach(s => {
+  ['overview','sessions','skills','ask'].forEach(s => {
     const v = document.getElementById('pview-' + s);
     if (v) v.classList.toggle('active', s === sub);
   });
   if (sub === 'sessions') renderParentSessions();
+  if (sub === 'skills') loadAndRenderSkills();
   if (sub === 'ask') renderAskChips(); // re-roll the rotating chip selection each time Ask opens
   if (sub === 'overview') { setTimeout(pcRefreshHeight, 0); if (window.SFOverview) SFOverview.load(); }
   document.body.classList.toggle('sfo-overview', currentRole === 'parent' && sub === 'overview');
+  document.body.classList.toggle('on-skills', currentRole === 'parent' && sub === 'skills');
   setNavActive(sub); setPageTitle(sub);
   document.getElementById('view-summary').scrollTop = 0;
 }
@@ -1348,6 +1378,105 @@ async function summariseSession(id) {
   }
 }
 function hideSessionSummary(id) { openSessSummaries.delete(id); renderParentSessions(); }
+
+/* ══════ SKILLS — from Stockfish's hidden guide / coach / teach notes ══════
+   Every schoolwork reply is tagged in n8n and saved to learning_log.
+   teach = new to Aden, coach = learned it but lost a step, guide = only a nudge.
+   Grouping (all time, by skill):
+     New to him  — needed teaching, all on one day, not yet fine on a later day
+     Still shaky — needed reminding, or needed teaching on more than one day
+     Solid       — only ever needed a nudge, or was fine on a day after a struggle */
+let learningLog = [];
+let skillsLoaded = false;
+async function loadLearning() {
+  try {
+    const res = await fetch(
+      `${config.supabaseUrl}/rest/v1/learning_log?select=subject,level,topic,created_at&order=created_at.desc&limit=1000`,
+      { headers: { 'apikey': config.supabaseKey, 'Authorization': `Bearer ${config.supabaseKey}` } }
+    );
+    if (res.ok) { learningLog = await res.json(); skillsLoaded = true; }
+  } catch(e) { console.warn('Learning log load failed', e); }
+}
+function nzDay(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }); } // YYYY-MM-DD
+function buildSkills() {
+  const by = {};
+  learningLog.forEach(l => {
+    const key = String(l.topic || '').toLowerCase().trim();
+    if (!key) return;
+    (by[key] = by[key] || { topic: l.topic.trim(), subject: l.subject || 'General', entries: [] }).entries.push(l);
+  });
+  return Object.values(by).map(s => {
+    const n = { teach: 0, coach: 0, guide: 0 };
+    s.entries.forEach(e => { if (n[e.level] !== undefined) n[e.level]++; });
+    const struggleDays = [...new Set(s.entries.filter(e => e.level !== 'guide').map(e => nzDay(e.created_at)))].sort();
+    const lastStruggle = struggleDays[struggleDays.length - 1];
+    const fineLater = lastStruggle && s.entries.some(e => e.level === 'guide' && nzDay(e.created_at) > lastStruggle);
+    let status, note;
+    if (!struggleDays.length) { status = 'solid'; note = ''; }
+    else if (fineLater) { status = 'solid'; note = 'Was tricky before, fine on a later day.'; }
+    else if (n.teach && struggleDays.length === 1) { status = 'new'; note = n.coach || n.guide ? 'Learned it with Stockfish, not tested again yet.' : 'Stockfish had to teach this from scratch.'; }
+    else { status = 'shaky'; note = struggleDays.length > 1 ? `Needed help on ${struggleDays.length} different days.` : 'Knew some of it but lost a step.'; }
+    const last = s.entries.reduce((m, e) => Math.max(m, new Date(e.created_at).getTime()), 0);
+    return { ...s, n, status, note, last };
+  }).sort((a, b) => b.last - a.last);
+}
+async function loadAndRenderSkills() {
+  const root = document.getElementById('skills-root');
+  if (!root) return;
+  if (!skillsLoaded) root.innerHTML = `<div class="card"><p class="card-sub">Loading skills…</p></div>`;
+  await loadLearning();
+  renderSkills();
+}
+function renderSkills() {
+  const root = document.getElementById('skills-root');
+  if (!root) return;
+  const skills = buildSkills();
+  const intro = `<div class="card">
+      <p class="sk-intro">Every time Aden does schoolwork, Stockfish quietly notes how much help he needed. This is where to see what to work on together.</p>
+      <div class="sk-key">
+        <span class="sk-pill sk-new">New to him</span>
+        <span class="sk-pill sk-shaky">Still shaky</span>
+        <span class="sk-pill sk-solid">Solid</span>
+      </div>
+    </div>`;
+  if (!skills.length) {
+    root.innerHTML = intro + `<div class="empty-state"><div class="big">${mascot()}</div><p>No skills yet.<br>As Aden does schoolwork with Stockfish, what he's learning shows up here.</p></div>`;
+    return;
+  }
+  const GROUPS = [
+    { id: 'new', title: 'New to him', sub: 'Needed teaching. Could be something he missed at school.' },
+    { id: 'shaky', title: 'Still shaky', sub: "He's met it before but keeps losing a step." },
+    { id: 'solid', title: 'Solid', sub: 'Only needed a nudge.' },
+  ];
+  const times = (k, label) => k ? `${label} ${k}×` : '';
+  const card = s => {
+    const meta = [times(s.n.teach, 'Taught'), times(s.n.coach, 'Reminded'), times(s.n.guide, 'Nudged'), `Last seen ${formatDate(new Date(s.last).toISOString())}`].filter(Boolean).join(' · ');
+    const idx = _skillAsk.push(s.topic) - 1;
+    return `<div class="sk-card sk-${s.status}">
+        <div class="sk-top"><span class="sk-name">${escapeHtml(s.topic)}</span><span class="sk-subj" style="background:${subjColor(s.subject)}">${escapeHtml(s.subject)}</span></div>
+        ${s.note ? `<div class="sk-note">${escapeHtml(s.note)}</div>` : ''}
+        <div class="sk-meta">${escapeHtml(meta)}</div>
+        ${s.status !== 'solid' ? `<button type="button" class="ss-chip" onclick="practiseSkill(${idx})"><span class="ss-spark" aria-hidden="true">✦</span> How can I help?</button>` : ''}
+      </div>`;
+  };
+  _skillAsk = [];
+  root.innerHTML = intro + GROUPS.map(g => {
+    const list = skills.filter(s => s.status === g.id);
+    if (!list.length) return '';
+    return `<div class="sk-group">
+        <div class="sk-group-h">${g.title}<span class="sk-count">${list.length}</span></div>
+        <div class="sk-group-sub">${g.sub}</div>
+        ${list.map(card).join('')}
+      </div>`;
+  }).join('');
+}
+let _skillAsk = [];
+function practiseSkill(i) {
+  const topic = _skillAsk[i];
+  if (!topic) return;
+  setTimeframe('all');
+  askAbout(`How can I help Aden with "${topic}" at home? Show me where he got stuck in his chats, then give me one 10-minute activity we can do together.`);
+}
 function askAboutSession(id) {
   const s = allSessions.find(x => x.id === id);
   if (!s) return;
