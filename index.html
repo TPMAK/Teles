@@ -386,33 +386,43 @@
   .prow-when { font-size: 14px; font-weight: 600; }
   .prow-count { font-size: 13px; color: var(--text2); }
 
-  .ask-wrap { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; min-height: 0; }
+  .ask-wrap { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
   .ask-introrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .ask-intro { font-size: 16px; color: var(--text2); }
+  .ask-intro { font-size: 14px; line-height: 1.4; color: var(--text2); }
   .ask-clear { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid var(--border); background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text2); white-space: nowrap; }
   .ask-clear:hover { border-color: var(--navy); color: var(--text); }
-  .ask-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ask-chip { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--blue-tint); color: var(--blue-ink); font-size: 15px; font-weight: 600; text-align: left; }
+  .ask-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ask-chip { min-height: 38px; padding: 0 14px; border-radius: 19px; background: var(--blue-tint); color: var(--blue-ink); font-size: 14px; font-weight: 600; text-align: left; }
   .ask-chip:hover { outline: 2px solid var(--blue-ink); }
   .ask-chip:disabled { opacity: 0.5; }
-  #ask-thread { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #ask-thread { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #ask-thread:empty { flex: 0 0 auto; }
   .ask-msg { display: flex; }
   .ask-msg.parent { justify-content: flex-end; }
-  .ask-bubble { max-width: 88%; padding: 14px 18px; font-size: 16px; line-height: 1.55; }
-  .ask-msg.parent .ask-bubble { background: var(--navy); color: var(--cream); border-radius: 20px 20px 6px 20px; font-size: 17px; }
-  .ask-msg.assistant .ask-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 20px 6px; padding: 20px 22px; }
-  .ask-msg.assistant .sum-h { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text2); margin: 16px 0 4px; }
+  .ask-bubble { max-width: 92%; padding: 10px 14px; font-size: 15px; line-height: 1.45; }
+  .ask-msg.parent .ask-bubble { background: var(--navy); color: var(--cream); border-radius: 16px 16px 4px 16px; font-size: 15px; }
+  .ask-msg.assistant .ask-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 16px 16px 16px 4px; padding: 12px 16px; }
+  .ask-msg.assistant .sum-h { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text2); margin: 12px 0 2px; }
   .ask-msg.assistant .sum-h:first-child { margin-top: 0; }
-  .ask-msg.assistant .sum-p { margin: 0 0 8px; }
-  .ask-msg.assistant .sum-ul { margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; list-style: none; }
-  .ask-msg.assistant .sum-ul li { padding-left: 18px; position: relative; }
-  .ask-msg.assistant .sum-ul li::before { content: ''; position: absolute; left: 3px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-dark); }
+  .ask-msg.assistant .sum-p { margin: 0 0 6px; }
+  .ask-msg.assistant .sum-ul { margin: 0 0 6px; display: flex; flex-direction: column; gap: 4px; list-style: none; }
+  .ask-msg.assistant .sum-ul li { padding-left: 14px; position: relative; }
+  .ask-msg.assistant .sum-ul li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-dark); }
   .ask-composer { flex: 0 0 auto; padding: 12px 0 calc(4px + var(--safe-b)); background: var(--bg); display: flex; gap: 10px; align-items: flex-end; }
   #ask-input { flex: 1; min-width: 0; min-height: 56px; max-height: 120px; resize: none; padding: 15px 20px; border: 2px solid var(--border); border-radius: 18px; background: var(--surface); font-size: 17px; line-height: 1.4; -webkit-appearance: none; }
   #ask-input:focus { border-color: var(--navy); outline: none; }
   .ask-btn { height: 56px; padding: 0 28px; border-radius: 18px; background: var(--navy); color: var(--cream); font-size: 16px; font-weight: 700; }
   .ask-btn:disabled { opacity: 0.5; }
+  /* Once a conversation has started, the thread gets the screen: hide the intro
+     blurb and the starter chips (they squeezed the answer into a tiny box). */
+  .ask-wrap.has-thread .ask-intro { display: none; }
+  .ask-wrap.has-thread .ask-introrow { justify-content: flex-end; }
+  .ask-wrap.has-thread .ask-chips { display: none; }
+  .ask-msg.assistant .sum-hr { margin: 8px 0; }
+  .ask-thinking { color: var(--text2); }
+  .ask-thinking .dots::after { content: ''; animation: askdots 1.2s steps(4) infinite; }
+  @keyframes askdots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+  .ask-retry { margin-top: 12px; min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--navy); color: var(--cream); font-size: 15px; font-weight: 700; }
 
   /* ═══ OVERLAY ═══ */
   .overlay { position: fixed; inset: 0; background: rgba(31,37,64,0.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -2011,6 +2021,7 @@ function onTimeframeChange() {
   if (lastGeneratedTimeframe !== null && lastGeneratedTimeframe !== document.getElementById('timeframe-select').value) {
     document.getElementById('ask-thread').innerHTML = '';
     askHistory = [];
+    setAskThreadMode(false);
     const clearBtn = document.getElementById('ask-clear-btn');
     if (clearBtn) clearBtn.classList.add('hidden');
     loadCachedSummary();
@@ -2292,6 +2303,11 @@ function sendChip(i) {
 
 function handleAskKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askQuestion(); } }
 
+function setAskThreadMode(on) {
+  const card = document.getElementById('ask-card');
+  if (card) card.classList.toggle('has-thread', !!on);
+}
+
 function appendAskMsg(role, text) {
   const thread = document.getElementById('ask-thread');
   const isParent = role === 'parent';
@@ -2302,6 +2318,7 @@ function appendAskMsg(role, text) {
   thread.appendChild(div);
   const clearBtn = document.getElementById('ask-clear-btn');
   if (clearBtn) clearBtn.classList.remove('hidden');
+  setAskThreadMode(true);
   return div;
 }
 
@@ -2311,6 +2328,7 @@ function appendAskMsg(role, text) {
 function clearAskThread() {
   document.getElementById('ask-thread').innerHTML = '';
   askHistory = [];
+  setAskThreadMode(false);
   const clearBtn = document.getElementById('ask-clear-btn');
   if (clearBtn) clearBtn.classList.add('hidden');
   const chipWrap = document.getElementById('ask-chips');
@@ -2319,7 +2337,38 @@ function clearAskThread() {
   if (input) { input.value = ''; input.style.height = ''; input.focus(); }
 }
 
-async function askQuestion(presetQ) {
+// iOS kills in-flight requests when the app is backgrounded or the screen
+// locks — and an answer takes ~20s, so that's easy to do. Wait until the
+// page is visible again before (re)trying.
+function waitUntilVisible() {
+  if (!document.hidden) return Promise.resolve();
+  return new Promise(r => {
+    const on = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', on); r(); } };
+    document.addEventListener('visibilitychange', on);
+  });
+}
+
+async function fetchAskAnswer(payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const res = await fetch(config.askWebhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    if (!res.ok) { const e = new Error('HTTP ' + res.status); e.kind = 'server'; throw e; }
+    let data;
+    try { data = await res.json(); } catch (_) { const e = new Error('Bad JSON'); e.kind = 'server'; throw e; }
+    return data.answer || data.reply || data.summary || "I couldn't find an answer to that in the sessions.";
+  } catch (e) {
+    if (!e.kind) e.kind = e.name === 'AbortError' ? 'timeout' : 'network';
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+async function askQuestion(presetQ, retryBubble) {
   const input = document.getElementById('ask-input');
   const q = (presetQ != null ? presetQ : input.value).trim();
   if (!q) return;
@@ -2327,41 +2376,55 @@ async function askQuestion(presetQ) {
   if (presetQ == null) { input.value = ''; input.style.height = ''; }
   btn.disabled = true;
 
-  // Chips are training wheels — hide them once the parent has asked something
-  const chipWrap = document.getElementById('ask-chips');
-  if (chipWrap) chipWrap.classList.add('hidden');
-
-  appendAskMsg('parent', q);
-  const thinking = appendAskMsg('assistant', '…');
+  // Chips are training wheels — hidden (via .has-thread) once a question is asked
+  let thinking = retryBubble;
+  if (!thinking) {
+    appendAskMsg('parent', q);
+    thinking = appendAskMsg('assistant', '');
+  }
+  const bubble = thinking.querySelector('div');
+  bubble.innerHTML = '<p class="sum-p ask-thinking">Reading Aden\'s sessions<span class="dots"></span><br><small>Usually 15–30 seconds — keep the app open.</small></p>';
+  const askThread = document.getElementById('ask-thread');
+  askThread.scrollTo({ top: askThread.scrollHeight, behavior: 'smooth' });
 
   const scope = sessionsInTimeframe();
-  try {
-    const res = await fetch(config.askWebhook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mode: 'ask',
-        question: q,
-        timeframe: getTimeframeLabel(),
-        history: askHistory.slice(-6),
-        safetyFlags: safetyFlagsInTimeframe(),
-        sessions: scope.map(s => ({
-          subject: s.subject, date: s.date, messageCount: s.messages.length,
-          messages: s.messages.map(m => ({ role: m.role, content: safeSlice(m.text, 500) }))
-        }))
-      })
-    });
-    const data = await res.json();
-    const answer = data.answer || data.reply || data.summary || "I couldn't find an answer to that in the sessions.";
-    thinking.querySelector('div').innerHTML = renderSummaryMarkdown(answer);
+  const payload = {
+    mode: 'ask',
+    question: q,
+    timeframe: getTimeframeLabel(),
+    history: askHistory.slice(-6),
+    safetyFlags: safetyFlagsInTimeframe(),
+    sessions: scope.map(s => ({
+      subject: s.subject, date: s.date, messageCount: s.messages.length,
+      messages: s.messages.map(m => ({ role: m.role, content: safeSlice(m.text, 500) }))
+    }))
+  };
+
+  let answer = null, err = null;
+  for (let attempt = 0; attempt < 2 && answer === null; attempt++) {
+    try {
+      await waitUntilVisible();
+      answer = await fetchAskAnswer(payload);
+    } catch (e) {
+      err = e; console.error(e);
+      if (e.kind !== 'network') break;   // only retry dropped connections
+    }
+  }
+
+  if (answer !== null) {
+    bubble.innerHTML = renderSummaryMarkdown(answer);
     askHistory.push({ role: 'parent', content: q });
     askHistory.push({ role: 'assistant', content: answer });
-  } catch(e) {
-    thinking.querySelector('div').innerHTML = "Couldn't reach the server. Check the workflow is active and try again.";
-    console.error(e);
+  } else {
+    const msg = err && err.kind === 'server'
+      ? "The server had a problem answering that. Check the n8n workflow and try again."
+      : err && err.kind === 'timeout'
+        ? "That took too long to answer. Try again, or pick a shorter timeframe."
+        : "Lost the connection while waiting for the answer (this happens if the app goes to the background).";
+    bubble.innerHTML = `<p class="sum-p">${msg}</p><button type="button" class="ask-retry">Try again</button>`;
+    bubble.querySelector('.ask-retry').onclick = () => askQuestion(q, thinking);
   }
   btn.disabled = false;
-  const askThread = document.getElementById('ask-thread');
   askThread.scrollTo({ top: askThread.scrollHeight, behavior: 'smooth' });
 }
 
