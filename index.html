@@ -179,6 +179,10 @@
   .msg-img { margin-top: 8px; max-width: 220px; border-radius: 10px; display: block; }
   .msg-time { font-size: 12px; color: var(--text3); margin-top: 4px; }
   .msg.user .msg-time { text-align: right; }
+  .fb-row { display: flex; gap: 6px; margin-top: 6px; }
+  .fb-btn { min-width: 44px; min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1.5px solid var(--border); background: var(--surface); font-size: 17px; line-height: 1; cursor: pointer; transition: border-color .15s, background .15s, opacity .15s; }
+  .fb-row.done .fb-btn { opacity: .45; }
+  .fb-row.done .fb-btn.picked { opacity: 1; border-color: var(--text3); background: var(--surface2); }
   .session-divider { display: flex; align-items: center; gap: 10px; }
   .session-divider-line { flex: 1; height: 1px; background: var(--border); }
   .session-divider-label { font-size: 13px; color: var(--text3); white-space: nowrap; }
@@ -1640,7 +1644,7 @@ async function sendMessage() {
         subject: currentSubject,
         message: text,
         photo: photoSnap || null,
-        history: sessionMessages.slice(-10).map(m => ({ role: m.role, content: m.text })),
+        history: sessionMessages.slice(-30).map(m => ({ role: m.role, content: m.text })),
       }),
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1653,7 +1657,7 @@ async function sendMessage() {
     hideThinking(thinkId);
     const tutorMsg = { role: 'tutor', text: reply, time: new Date().toISOString() };
     sessionMessages.push(tutorMsg);
-    appendMessage('tutor', reply);
+    appendMessage('tutor', reply, null, tutorMsg.time);
     saveCurrentSession();
   } catch(err) {
     hideThinking(thinkId);
@@ -1670,16 +1674,56 @@ function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault
 function autoResize(el) { el.style.height = ''; el.style.height = Math.min(el.scrollHeight, 110) + 'px'; }
 
 /* ══════ MESSAGES ══════ */
-function appendMessage(role, text, photo) {
+function appendMessage(role, text, photo, msgTime) {
   const wrap = document.getElementById('messages');
   const div = document.createElement('div');
   div.className = `msg ${role}`;
   const avatar = role === 'tutor' ? mascot() : 'A';
   const bubbleHtml = `<p>${escapeHtml(text).replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</p>`
     + (photo ? `<img class="msg-img" src="${photo}" alt="Homework">` : '');
-  div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="msg-content"><div class="msg-bubble">${bubbleHtml}</div><div class="msg-time">${formatTime(new Date())}</div></div>`;
+  // Feedback buttons under real StockFish replies (not error messages)
+  const fbHtml = (role === 'tutor' && msgTime)
+    ? `<div class="fb-row" data-time="${msgTime}">`
+      + `<button type="button" class="fb-btn" aria-label="Good answer" onclick="sendFeedback(this,'up')">👍</button>`
+      + `<button type="button" class="fb-btn" aria-label="Bad answer" onclick="sendFeedback(this,'down')">👎</button>`
+      + `<button type="button" class="fb-btn" aria-label="I don't get it" onclick="sendFeedback(this,'unsure')">❓</button>`
+      + `</div>`
+    : '';
+  div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="msg-content"><div class="msg-bubble">${bubbleHtml}</div>${fbHtml}<div class="msg-time">${formatTime(new Date())}</div></div>`;
   wrap.appendChild(div);
   wrap.scrollTop = wrap.scrollHeight;
+}
+
+/* ══════ FEEDBACK — 👍 / 👎 / ❓ on each StockFish reply ══════ */
+async function sendFeedback(btn, rating) {
+  const row = btn.closest('.fb-row');
+  if (!row) return;
+  const msgTime = row.dataset.time;
+  row.classList.add('done');
+  row.querySelectorAll('.fb-btn').forEach(b => b.classList.toggle('picked', b === btn));
+
+  const idx = sessionMessages.findIndex(m => m.role === 'tutor' && m.time === msgTime);
+  const tutorText = idx >= 0 ? sessionMessages[idx].text : '';
+  let userText = '';
+  for (let i = idx - 1; i >= 0; i--) { if (sessionMessages[i].role === 'user') { userText = sessionMessages[i].text || ''; break; } }
+
+  try {
+    await fetch(`${config.supabaseUrl}/rest/v1/reply_feedback?on_conflict=session_id,msg_time`, {
+      method: 'POST',
+      headers: { 'apikey': config.supabaseKey, 'Authorization': `Bearer ${config.supabaseKey}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        session_id: currentSessionId, msg_time: msgTime, rating,
+        tutor_text: String(tutorText).slice(0, 4000), user_text: String(userText).slice(0, 2000),
+        subject: currentSubject || null,
+      }),
+    });
+  } catch (e) { console.error('feedback', e); }
+
+  // ❓ = "I don't get it": also ask StockFish to explain that bit again, more simply
+  if (rating === 'unsure' && !isSending) {
+    document.getElementById('msg-input').value = "❓ I don't get this bit. Can you explain it a different way?";
+    sendMessage();
+  }
 }
 function appendDivider() {
   const wrap = document.getElementById('messages');
